@@ -53,7 +53,7 @@ public abstract class StonecutterScreenHandlerMixin extends AbstractContainerMen
             return;
 
         int oldIndex = slots.indexOf(resultSlot);
-        Slot newSlot = new Slot(resultContainer, 1, 143, 33) {
+        Slot newSlot = new Slot(resultContainer, 1, 143, 33, Slot.Section.RESULT) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }

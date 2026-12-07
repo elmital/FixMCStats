@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+// TODO test and delete if fixed
 @Mixin(ItemDisplayWidget.class)
 // Fix https://bugs.mojang.com/browse/MC-312667
 public abstract class ItemDisplayWidgetMixin extends AbstractWidget {
@@ -16,6 +17,7 @@ public abstract class ItemDisplayWidgetMixin extends AbstractWidget {
         super(x, y, width, height, message);
     }
 
+    /*
     @ModifyExpressionValue(method = "extractWidgetRenderState", at = @At(target = "Lnet/minecraft/client/gui/components/ItemDisplayWidget;isHovered()Z", value = "INVOKE"))
     public boolean extractWidgetRenderState(boolean original) {
         if (!Configs.ITEM_TOOLTIP_KEYBOARD_FIX.isActive())
@@ -24,5 +26,5 @@ public abstract class ItemDisplayWidgetMixin extends AbstractWidget {
             return this.isHoveredOrFocused();
         }
         return original;
-    }
+    }*/
 }

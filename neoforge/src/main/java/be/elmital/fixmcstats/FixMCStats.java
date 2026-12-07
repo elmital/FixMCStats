@@ -32,6 +32,8 @@ public class FixMCStats {
         BasicCommand.registerServerSide(event.getDispatcher());
     }
 
+    // TODO to adapt when Neoforge artifact available
+    /*
     @SubscribeEvent
     public static void registerClientCommands(RegisterClientCommandsEvent event) {
         BasicCommand.registerClientSide(event.getDispatcher(), new BasicCommand<>() {
@@ -41,6 +43,7 @@ public class FixMCStats {
             }
         });
     }
+    */
 
     @SubscribeEvent
     public static void register(RegisterEvent event) {

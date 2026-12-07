@@ -16,7 +16,6 @@
     "ForgingScreenHandlerMixin",
     "JukeboxPlayableMixin",
     "LivingEntityMixin",
-    "PlaceableOnWaterItemMixin",
     "PotionSlotMixin",
     "PowderSnowBlockMixin",
     "RespawnAnchorBlockMixin",

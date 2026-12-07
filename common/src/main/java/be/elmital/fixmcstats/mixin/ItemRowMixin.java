@@ -5,6 +5,7 @@ import be.elmital.fixmcstats.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
@@ -16,8 +17,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.math.RoundingMode;
 import java.text.NumberFormat;
@@ -28,21 +27,10 @@ import java.util.Locale;
 public class ItemRowMixin {
     @Unique
     private final NumberFormat fixMCStats$compactFormatter = fixMCStats$generateFormatter();
-    @Unique
-    private int fixMCStats$mouseX;
-    @Unique
-    private int fixMCStats$mouseY;
 
     @Shadow
     @Final
     StatsScreen.ItemStatisticsList this$1;
-
-    @Inject(method = "extractContent", at = @At("HEAD"))
-    private void fixMCStats$captureMouse(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a, CallbackInfo ci) {
-        // Capture the mouse position to render the tooltip in the fixMCStats$showFullValue method
-        this.fixMCStats$mouseX = mouseX;
-        this.fixMCStats$mouseY = mouseY;
-    }
 
     @WrapOperation(method = "extractStat", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;text(Lnet/minecraft/client/gui/Font;Lnet/minecraft/network/chat/Component;III)V"))
     private void fixMCStats$showFullValue(GuiGraphicsExtractor graphics, Font font, Component msg, int textX, int textY, int color, Operation<Void> original, @Local(argsOnly = true) Stat<?> stat) {
@@ -63,12 +51,14 @@ public class ItemRowMixin {
         int textWidth = font.width(finalMsg);
         textX = textX + font.width(msg) - textWidth;
         original.call(graphics, font, finalMsg, textX, textY, color);
+        int mouseX = (int) Minecraft.getInstance().mouseHandler.getScaledXPos(Minecraft.getInstance().getWindow());
+        int mouseY = (int) Minecraft.getInstance().mouseHandler.getScaledYPos(Minecraft.getInstance().getWindow());
 
-        if (this.fixMCStats$mouseX >= textX && this.fixMCStats$mouseX <= textX + textWidth && this.fixMCStats$mouseY >= textY && this.fixMCStats$mouseY < textY + 9) {
+        if (mouseX >= textX && mouseX <= textX + textWidth && mouseY >= textY && mouseY < textY + 9) {
             graphics.setTooltipForNextFrame(
                     Component.literal(stat.format(value)),
-                    this.fixMCStats$mouseX,
-                    this.fixMCStats$mouseY
+                    mouseX,
+                    mouseY
             );
         }
     }

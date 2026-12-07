@@ -4,6 +4,7 @@ import be.elmital.fixmcstats.platform.Services;
 import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.StringReader;
+import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
@@ -13,10 +14,12 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.Codec;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.ServerPlayerSuggestionContext;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.commands.synchronization.SingletonArgumentInfo;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -37,90 +40,79 @@ import java.util.stream.Collectors;
 
 
 
-public abstract class BasicCommand<C extends SharedSuggestionProvider> {
+public abstract class BasicCommand<C extends SuggestionContext> {
     static void registerServerSideArguments() {
         Constants.LOGGER.info("Registering commands argument types...");
-        Services.PLATFORM.registerArgumentType(Identifier.parse("fix-mc-stats:patchaction"), PatchActionArgumentType.class, SingletonArgumentInfo.contextAware(access -> PatchActionArgumentType.pathAction()));
-        Services.PLATFORM.registerArgumentType(Identifier.parse("fix-mc-stats:patch"), PatchArgumentType.class, SingletonArgumentInfo.contextAware(access -> PatchArgumentType.patchArgument(ModEnvironment.SERVER)));
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patchaction"), PatchActionArgumentType.TYPE);
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patch"), PatchArgumentType.patchArgument(ModEnvironment.SERVER).type());
         Constants.LOGGER.info("Commands argument types registered");
     }
 
     static void registerServerSide(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         Constants.LOGGER.info("Registering commands server side...");
-        commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.SERVER, (serverCommandSource, text, aBoolean) -> serverCommandSource.sendSuccess(() -> text , aBoolean)));
+        // TODO FIX
+        // commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.SERVER, (serverCommandSource, text, aBoolean) -> serverCommandSource.getSource().sendSuccess(() -> text , aBoolean)));
         Constants.LOGGER.info("Server commands registered!");
     }
 
-    static <S extends SharedSuggestionProvider> void registerClientSide(CommandDispatcher<S> commandDispatcher, BasicCommand<S> basicCommand) {
+    static <S extends SuggestionContext> void registerClientSide(CommandDispatcher<S> commandDispatcher, BasicCommand<S> basicCommand) {
         Constants.LOGGER.info("Registering commands client side...");
-        commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.CLIENT, (source, text, aBoolean) -> basicCommand.sendClientFeedBack(source, text)));
+        commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.CLIENT, (context, text, aBoolean) -> basicCommand.sendClientFeedBack(context.getSource(), text)));
         Constants.LOGGER.info("Client commands registered!");
     }
 
-    public static <S extends SharedSuggestionProvider, E extends ModEnvironment> LiteralArgumentBuilder<S> commandNodeBuilder(E environment, TriConsumer<S, Component, Boolean> sourceNotification) {
+    public static <S, E extends ModEnvironment> LiteralArgumentBuilder<S> commandNodeBuilder(E environment, TriConsumer<CommandContext<S>, Component, Boolean> sourceNotification) {
         return LiteralArgumentBuilder.<S>literal("fixmcstats-" + environment.name().toLowerCase())
-                .requires(source -> !(source instanceof CommandSourceStack stack) || stack.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(source -> !(source instanceof ServerPlayerSuggestionContext context) || context.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
                 .then(LiteralArgumentBuilder.<S>literal("translation")
                         .executes(commandContext -> {
-                            notifySource(commandContext.getSource(), Component.literal("If you find errors in the translations or would like to contribute by adding a new language that you are fluent in, you can open an issue in the Github project :").withStyle(style -> style.withColor(CommonColors.SOFT_YELLOW)).append(Component.literal("[CLICK TO OPEN]").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/elmital/FixMCStats/issues"))).withColor(CommonColors.HIGH_CONTRAST_DIAMOND))), false, sourceNotification);
+                            notifySource(commandContext, Component.literal("If you find errors in the translations or would like to contribute by adding a new language that you are fluent in, you can open an issue in the Github project :").withStyle(style -> style.withColor(CommonColors.SOFT_YELLOW)).append(Component.literal("[CLICK TO OPEN]").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/elmital/FixMCStats/issues"))).withColor(CommonColors.HIGH_CONTRAST_DIAMOND))), false, sourceNotification);
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(LiteralArgumentBuilder.<S>literal("status")
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment))
+                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
-                                    notifySource(commandContext.getSource(), (patchEntry.isExperimental() ? Component.translatable("commands.fix-mc-stats.patch.experimental").withColor(CommonColors.RED).append(Component.literal("\n")) : Component.empty()).append(
+                                    notifySource(commandContext, (patchEntry.isExperimental() ? Component.translatable("commands.fix-mc-stats.patch.experimental").withColor(CommonColors.RED).append(Component.literal("\n")) : Component.empty()).append(
                                             Component.translatable("commands.fix-mc-stats.patch.config." + (patchEntry.isActive() ? "activated" : "deactivated"), patchEntry.getPatchId())).withColor(CommonColors.LIGHT_GRAY), false, sourceNotification);
                                     return Command.SINGLE_SUCCESS;
                                 }))
                 ).then(LiteralArgumentBuilder.<S>literal("link")
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment))
+                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
-                                    notifySource(commandContext.getSource(), Component.translatable("commands.fix-mc-stats.patch.link", patchEntry.getPatchId()).withColor(CommonColors.HIGH_CONTRAST_DIAMOND).withStyle(style -> patchEntry.getPatchLink() == null ? style : style.withClickEvent(new ClickEvent.OpenUrl(patchEntry.getPatchLink()))), false, sourceNotification);
+                                    notifySource(commandContext, Component.translatable("commands.fix-mc-stats.patch.link", patchEntry.getPatchId()).withColor(CommonColors.HIGH_CONTRAST_DIAMOND).withStyle(style -> patchEntry.getPatchLink() == null ? style : style.withClickEvent(new ClickEvent.OpenUrl(patchEntry.getPatchLink()))), false, sourceNotification);
                                     return Command.SINGLE_SUCCESS;
                                 }))
                 ).then(RequiredArgumentBuilder.<S,PatchAction>argument("action", PatchActionArgumentType.pathAction())
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment))
+                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
                                 .executes(context -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(context, "patch");
                                     boolean activate = PatchActionArgumentType.getPathAction(context, "action").equals(PatchAction.ACTIVATE);
                                     if (patchEntry.isActive() == activate && !patchEntry.requireRestart()) {
-                                        notifySource(context.getSource(), Component.translatable("commands.fix-mc-stats.already." + (activate ? "activated" : "deactivated")).withColor(CommonColors.RED), false, sourceNotification);
+                                        notifySource(context, Component.translatable("commands.fix-mc-stats.already." + (activate ? "activated" : "deactivated")).withColor(CommonColors.RED), false, sourceNotification);
                                         return Command.SINGLE_SUCCESS;
                                     }
 
                                     try {
                                         patchEntry.updateActive(activate);
                                         if (patchEntry.requireRestart() && Services.PLATFORM.isDedicatedServer())
-                                            notifySource(context.getSource(), Component.translatable("commands.fix-mc-stats.config.update.restart.needed").withColor(CommonColors.YELLOW), true, sourceNotification);
+                                            notifySource(context, Component.translatable("commands.fix-mc-stats.config.update.restart.needed").withColor(CommonColors.YELLOW), true, sourceNotification);
                                         else
-                                            notifySource(context.getSource(), Component.translatable("commands.fix-mc-stats.config.update.success." + (activate ? "activated" : "deactivated"), patchEntry.getPatchId()).withColor(CommonColors.GREEN), true, sourceNotification);
+                                            notifySource(context, Component.translatable("commands.fix-mc-stats.config.update.success." + (activate ? "activated" : "deactivated"), patchEntry.getPatchId()).withColor(CommonColors.GREEN), true, sourceNotification);
                                     } catch (IOException e) {
-                                        notifySource(context.getSource(), Component.translatable("commands.fix-mc-stats.config.update.fail"), false, sourceNotification);
+                                        notifySource(context, Component.translatable("commands.fix-mc-stats.config.update.fail"), false, sourceNotification);
                                     }
                                     return Command.SINGLE_SUCCESS;
                                 })
                         ));
     }
 
-    private static <C extends SharedSuggestionProvider> void notifySource(C source, Component message, boolean broadCastOp, TriConsumer<C,Component,Boolean> consumer) {
+    private static <S, C extends CommandContext<S>> void notifySource(C source, Component message, boolean broadCastOp, TriConsumer<C,Component,Boolean> consumer) {
         consumer.accept(source, message, broadCastOp);
     }
 
     public abstract void sendClientFeedBack(C clientCommandSource, Component text);
-
-    public static class ArgumentType<B,A extends com.mojang.brigadier.arguments.ArgumentType<B>, T extends net.minecraft.commands.synchronization.ArgumentTypeInfo.Template<A>> {
-        final Identifier id;
-        final Class<? extends A> clazz;
-        final ArgumentTypeInfo<A,T> serializer;
-
-        ArgumentType(Identifier id, Class<? extends A> clazz, ArgumentTypeInfo<A,T> serializer) {
-            this.id = id;
-            this.clazz = clazz;
-            this.serializer = serializer;
-        }
-    }
 
     public enum PatchAction implements StringRepresentable {
         ACTIVATE,
@@ -136,21 +128,28 @@ public abstract class BasicCommand<C extends SharedSuggestionProvider> {
 
 
     public static class PatchActionArgumentType extends StringRepresentableArgument<PatchAction> {
+        public static final PatchActionArgumentType INSTANCE = new PatchActionArgumentType();
+        public static final SerializableArgument.Type<PatchActionArgumentType> TYPE = SerializableArgument.singletonType(INSTANCE);
 
         private PatchActionArgumentType() {
             super(PatchAction.CODEC, PatchAction::values);
         }
 
-        public static PatchActionArgumentType pathAction() {
-            return new PatchActionArgumentType();
+        public static ArgumentType<PatchAction> pathAction() {
+            return INSTANCE.toBrigadier();
         }
 
         public static <S> PatchAction getPathAction(CommandContext<S> context, String id) {
             return context.getArgument(id, PatchAction.class);
         }
+
+        @Override
+        public Type<? extends StringRepresentableArgument<PatchAction>> type() {
+            return TYPE;
+        }
     }
 
-    public static class PatchArgumentType<M extends ModEnvironment> implements com.mojang.brigadier.arguments.ArgumentType<Configs.ConfigEntry> {
+    public static class PatchArgumentType<M extends ModEnvironment> implements SerializableArgument.ContextFree<Configs.ConfigEntry> {
         private final M environment;
         private final Collection<String> EXAMPLES;
 
@@ -177,6 +176,11 @@ public abstract class BasicCommand<C extends SharedSuggestionProvider> {
             throw new SimpleCommandExceptionType(Component.nullToEmpty("Invalid patch ID")).createWithContext(stringReader);
         }
 
+        @Override
+        public Type<? extends ContextFree<Configs.ConfigEntry>> type() {
+            return SerializableArgument.singletonType(this);
+        }
+
 
         @Override
         public Collection<String> getExamples() {
@@ -188,8 +192,8 @@ public abstract class BasicCommand<C extends SharedSuggestionProvider> {
         }
 
         @Override
-        public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-            return SharedSuggestionProvider.suggest(EXAMPLES, builder).thenApply(suggestions -> {
+        public CompletableFuture<Suggestions> listSuggestions(CommandContext<? extends SuggestionContext> context, SuggestionsBuilder builder) throws CommandSyntaxException {
+            return SuggestionContext.suggest(EXAMPLES, builder).thenApply(suggestions -> {
                 suggestions.getList().sort(Comparator.comparing(suggestion -> Integer.parseInt(suggestion.getText().replace("MC-" , ""))));
                 return suggestions;
             });

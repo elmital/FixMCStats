@@ -39,10 +39,10 @@ public abstract class ForgingScreenHandlerMixin extends AbstractContainerMenu {
 
     // Fix https://bugs.mojang.com/browse/MC-65198 for Smithing table
     @ModifyArg(method = "createResultSlot(Lnet/minecraft/world/inventory/ItemCombinerMenuSlotDefinition;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/ItemCombinerMenu;addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;"))
-    private Slot modifySlot(Slot slot, @Local(argsOnly = true) ItemCombinerMenuSlotDefinition manager) {
+    private Slot modifySlot(Slot slot, @Local(argsOnly = true) ItemCombinerMenuSlotDefinition itemInputSlots) {
         if (!Configs.CRAFT_STAT_CLICKING_FIX.isActive())
             return slot;
-        return new Slot(this.resultSlots, manager.getResultSlot().slotIndex(), manager.getResultSlot().x(), manager.getResultSlot().y()) {
+        return new Slot(this.resultSlots, itemInputSlots.getResultSlot().slotIndex(), itemInputSlots.getResultSlot().x(), itemInputSlots.getResultSlot().y(), itemInputSlots.getResultSlot().section()) {
             public boolean mayPlace(ItemStack stack) {
                 return false;
             }
