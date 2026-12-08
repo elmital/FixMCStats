@@ -14,7 +14,6 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.serialization.Codec;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.ServerPlayerSuggestionContext;
 import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.commands.arguments.StringRepresentableArgument;
 import net.minecraft.commands.suggestions.SuggestionContext;
@@ -23,6 +22,9 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.permissions.PermissionCheck;
+import net.minecraft.server.permissions.PermissionProviderCheck;
+import net.minecraft.server.permissions.PermissionSetSupplier;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.util.CommonColors;
 import net.minecraft.util.StringRepresentable;
@@ -50,8 +52,8 @@ public abstract class BasicCommand<C extends SuggestionContext> {
 
     static void registerServerSide(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         Constants.LOGGER.info("Registering commands server side...");
-        // TODO FIX
-        // commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.SERVER, (serverCommandSource, text, aBoolean) -> serverCommandSource.getSource().sendSuccess(() -> text , aBoolean)));
+        // TODO fix suggestions
+        commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.SERVER, ((source, text, aBoolean) -> source.getSource().sendSuccess(() -> text, aBoolean))));
         Constants.LOGGER.info("Server commands registered!");
     }
 
@@ -61,9 +63,9 @@ public abstract class BasicCommand<C extends SuggestionContext> {
         Constants.LOGGER.info("Client commands registered!");
     }
 
-    public static <S, E extends ModEnvironment> LiteralArgumentBuilder<S> commandNodeBuilder(E environment, TriConsumer<CommandContext<S>, Component, Boolean> sourceNotification) {
+    public static <S extends PermissionSetSupplier, E extends ModEnvironment> LiteralArgumentBuilder<S> commandNodeBuilder(E environment, TriConsumer<CommandContext<S>, Component, Boolean> sourceNotification) {
         return LiteralArgumentBuilder.<S>literal("fixmcstats-" + environment.name().toLowerCase())
-                .requires(source -> !(source instanceof ServerPlayerSuggestionContext context) || context.permissions().hasPermission(Permissions.COMMANDS_ADMIN))
+                .requires(new PermissionProviderCheck<>(new PermissionCheck.Require(Permissions.COMMANDS_ADMIN)))
                 .then(LiteralArgumentBuilder.<S>literal("translation")
                         .executes(commandContext -> {
                             notifySource(commandContext, Component.literal("If you find errors in the translations or would like to contribute by adding a new language that you are fluent in, you can open an issue in the Github project :").withStyle(style -> style.withColor(CommonColors.SOFT_YELLOW)).append(Component.literal("[CLICK TO OPEN]").withStyle(style -> style.withClickEvent(new ClickEvent.OpenUrl(URI.create("https://github.com/elmital/FixMCStats/issues"))).withColor(CommonColors.HIGH_CONTRAST_DIAMOND))), false, sourceNotification);
