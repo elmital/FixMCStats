@@ -44,15 +44,20 @@ import java.util.stream.Collectors;
 
 public abstract class BasicCommand<C extends SuggestionContext> {
     static void registerServerSideArguments() {
-        Constants.LOGGER.info("Registering commands argument types...");
+        Constants.LOGGER.info("Registering commands argument types server side...");
         Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patchaction"), PatchActionArgumentType.TYPE);
-        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patch"), PatchArgumentType.patchArgument(ModEnvironment.SERVER).type());
-        Constants.LOGGER.info("Commands argument types registered");
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patch" + ModEnvironment.SERVER.name().toLowerCase()), PatchArgumentType.SERVER_TYPE);
+        Constants.LOGGER.info("Commands server side argument types registered");
+    }
+
+    static void registerClientSideArguments() {
+        Constants.LOGGER.info("Registering commands argument types client side...");
+        Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patch" + ModEnvironment.CLIENT.name().toLowerCase()), BasicCommand.PatchArgumentType.CLIENT_TYPE);
+        Constants.LOGGER.info("Commands client side argument types registered");
     }
 
     static void registerServerSide(CommandDispatcher<CommandSourceStack> commandDispatcher) {
         Constants.LOGGER.info("Registering commands server side...");
-        // TODO fix suggestions
         commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.SERVER, ((source, text, aBoolean) -> source.getSource().sendSuccess(() -> text, aBoolean))));
         Constants.LOGGER.info("Server commands registered!");
     }
@@ -72,7 +77,8 @@ public abstract class BasicCommand<C extends SuggestionContext> {
                             return Command.SINGLE_SUCCESS;
                         }))
                 .then(LiteralArgumentBuilder.<S>literal("status")
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
+                        .then(PatchArgumentType.<S>argumentBuilder(environment)
+                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
                                     notifySource(commandContext, (patchEntry.isExperimental() ? Component.translatable("commands.fix-mc-stats.patch.experimental").withColor(CommonColors.RED).append(Component.literal("\n")) : Component.empty()).append(
@@ -80,14 +86,16 @@ public abstract class BasicCommand<C extends SuggestionContext> {
                                     return Command.SINGLE_SUCCESS;
                                 }))
                 ).then(LiteralArgumentBuilder.<S>literal("link")
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
+                        .then(PatchArgumentType.<S>argumentBuilder(environment)
+                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
                                     notifySource(commandContext, Component.translatable("commands.fix-mc-stats.patch.link", patchEntry.getPatchId()).withColor(CommonColors.HIGH_CONTRAST_DIAMOND).withStyle(style -> patchEntry.getPatchLink() == null ? style : style.withClickEvent(new ClickEvent.OpenUrl(patchEntry.getPatchLink()))), false, sourceNotification);
                                     return Command.SINGLE_SUCCESS;
                                 }))
                 ).then(RequiredArgumentBuilder.<S,PatchAction>argument("action", PatchActionArgumentType.pathAction())
-                        .then(RequiredArgumentBuilder.<S,Configs.ConfigEntry>argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier())
+                        .then(PatchArgumentType.<S>argumentBuilder(environment)
+                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(context -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(context, "patch");
                                     boolean activate = PatchActionArgumentType.getPathAction(context, "action").equals(PatchAction.ACTIVATE);
@@ -151,17 +159,35 @@ public abstract class BasicCommand<C extends SuggestionContext> {
         }
     }
 
-    public static class PatchArgumentType<M extends ModEnvironment> implements SerializableArgument.ContextFree<Configs.ConfigEntry> {
-        private final M environment;
-        private final Collection<String> EXAMPLES;
+    public static abstract class PatchArgumentType implements SerializableArgument.ContextFree<Configs.ConfigEntry> {
+        private static final PatchArgumentType CLIENT_INSTANCE = new PatchArgumentType(ModEnvironment.CLIENT) {
+            @Override
+            public Type<? extends ContextFree<Configs.ConfigEntry>> type() {
+                return CLIENT_TYPE;
+            }
+        };
+        private static final PatchArgumentType SERVER_INSTANCE = new PatchArgumentType(ModEnvironment.SERVER) {
+            @Override
+            public Type<? extends ContextFree<Configs.ConfigEntry>> type() {
+                return SERVER_TYPE;
+            }
+        };
+        public static final SerializableArgument.Type<PatchArgumentType> CLIENT_TYPE = SerializableArgument.singletonType(CLIENT_INSTANCE);
+        public static final SerializableArgument.Type<PatchArgumentType> SERVER_TYPE = SerializableArgument.singletonType(SERVER_INSTANCE);
 
-        PatchArgumentType(M environment) {
-            this.environment = environment;
-            EXAMPLES = generateExamples();
+        final ModEnvironment environment;
+        final Collection<String> EXAMPLES;
+
+        PatchArgumentType(ModEnvironment modenvironment) {
+            this.environment = modenvironment;
+            this.EXAMPLES = generateExamples(modenvironment);
         }
 
-        public static <M extends ModEnvironment> PatchArgumentType<M> patchArgument(M modEnvironment) {
-            return new PatchArgumentType<>(modEnvironment);
+        public static PatchArgumentType patchArgument(ModEnvironment environment) {
+            return environment.equals(ModEnvironment.CLIENT) ? CLIENT_INSTANCE : SERVER_INSTANCE;
+        }
+        public static <S> RequiredArgumentBuilder<S,Configs.ConfigEntry> argumentBuilder(ModEnvironment environment) {
+            return RequiredArgumentBuilder.argument("patch", PatchArgumentType.patchArgument(environment).toBrigadier());
         }
 
         public static <S> Configs.ConfigEntry getPatch(CommandContext<S> context, String id) {
@@ -179,18 +205,12 @@ public abstract class BasicCommand<C extends SuggestionContext> {
         }
 
         @Override
-        public Type<? extends ContextFree<Configs.ConfigEntry>> type() {
-            return SerializableArgument.singletonType(this);
-        }
-
-
-        @Override
         public Collection<String> getExamples() {
             return EXAMPLES;
         }
 
-        private Collection<String> generateExamples() {
-            return Configs.getAllValidPatchConfigEntries(this.environment).stream().map(Configs.ConfigEntry::getPatchId).filter(Objects::nonNull).sorted(Comparator.naturalOrder()).collect(Collectors.toCollection(ArrayList::new));
+        private static Collection<String> generateExamples(ModEnvironment modEnvironment) {
+            return Configs.getAllValidPatchConfigEntries(modEnvironment).stream().map(Configs.ConfigEntry::getPatchId).filter(Objects::nonNull).sorted(Comparator.naturalOrder()).collect(Collectors.toCollection(ArrayList::new));
         }
 
         @Override
