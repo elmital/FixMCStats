@@ -11,9 +11,11 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(LivingEntity.class)
 public class LivingEntityNeoMixin {
     // Fix https://bugs.mojang.com/browse/MC-122656
+    // TODO to fix
+    /*
     @WrapOperation(method = "updateFallFlying", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;onGlideDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;)V"))
     public void incrementBreakingStat(ItemStack instance, LivingEntity livingEntity, EquipmentSlot equipmentSlot, Operation<Void> original) {
         original.call(instance, livingEntity, equipmentSlot);
         be.elmital.fixmcstats.mixinlogic.LivingEntity.awardElytraBrokenStat(instance, (LivingEntity) (Object) this);
-    }
+    }*/
 }
