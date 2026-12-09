@@ -42,7 +42,7 @@ import java.util.stream.Collectors;
 
 
 
-public abstract class BasicCommand<C extends SuggestionContext> {
+public abstract class BasicCommand<C> {
     static void registerServerSideArguments() {
         Constants.LOGGER.info("Registering commands argument types server side...");
         Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE, Identifier.fromNamespaceAndPath("fix-mc-stats", "patchaction"), PatchActionArgumentType.TYPE);
@@ -62,7 +62,7 @@ public abstract class BasicCommand<C extends SuggestionContext> {
         Constants.LOGGER.info("Server commands registered!");
     }
 
-    static <S extends SuggestionContext> void registerClientSide(CommandDispatcher<S> commandDispatcher, BasicCommand<S> basicCommand) {
+    static <S extends PermissionSetSupplier> void registerClientSide(CommandDispatcher<S> commandDispatcher, BasicCommand<S> basicCommand) {
         Constants.LOGGER.info("Registering commands client side...");
         commandDispatcher.register(BasicCommand.commandNodeBuilder(ModEnvironment.CLIENT, (context, text, aBoolean) -> basicCommand.sendClientFeedBack(context.getSource(), text)));
         Constants.LOGGER.info("Client commands registered!");
