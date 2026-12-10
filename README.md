@@ -10,14 +10,14 @@ The server side part/fixes needs the mod to be installed on server side to work 
 
 ### Client side bug fixes :
 
-- [MC-80827](https://bugs.mojang.com/browse/MC-80827) : _Mob statistics have missing space between mob name and description_ (v1.0.0+)
+- [MC-80827](https://bugs.mojang.com/browse/MC-80827) : _Mob statistics have missing space between mob name and description_ (v1.0.0-2.7.0)
 - [MC-139386](https://bugs.mojang.com/browse/MC-139386) : _Rare blocks and items highlighted in the Statistics page do not show rarity colours_ (v1.0.0-v2.0.0)
 - [MC-169386](https://bugs.mojang.com/browse/MC-169386) : _High numbers in the "Statistics" screen are overlapping with other columns_ (v2.6.0+)
 - [MC-178516](https://bugs.mojang.com/browse/MC-178516) : _Statistics are not sorted correctly in languages using non-ASCII letters_** (v1.3.0+)
 - [MC-189484](https://bugs.mojang.com/browse/MC-189484) : _"Statistics screen Tab selection is not centered"_ (v1.0.0)
 - [MC-213103](https://bugs.mojang.com/browse/MC-213103) : _Item statistics are sorted arbitrarily by default_ (v1.0.0+)
 - [MC-213104](https://bugs.mojang.com/browse/MC-213104) : _When resizing the Minecraft window while in the statistics screen, the tab resets to "General"_ (v1.0.0-v1.1.1)
-- [MC-312667](https://bugs.mojang.com/browse/MC-312667) : _The tooltips of the items in the statistics menu don't appear when they are focused with the keyboard_ (v2.6.0+)
+- [MC-312667](https://bugs.mojang.com/browse/MC-312667) : _The tooltips of the items in the statistics menu don't appear when they are focused with the keyboard_ (v2.6.0-2.7.0)
 
 
 ### Server side bug fixes (This works in Solo too) :
@@ -43,7 +43,7 @@ The server side part/fixes needs the mod to be installed on server side to work 
 - [MC-254512](https://bugs.mojang.com/browse/MC-254512) : _Breaking a crossbow increases used air statistic_ (v1.0.0+)
 - [MC-256638](https://bugs.mojang.com/browse/MC-256638) : _Riding a camel increments the 'Distance by Horse' statistic_ (v1.0.0+) *
 - [MC-259687](https://bugs.mojang.com/browse/MC-259687) : _"Distance by Elytra" statistic is approximately doubled_ (v1.0.0-v1.1.1)
-- [MC-264274](https://bugs.mojang.com/browse/MC-264274) : _Lily pad and frogspawn do not increment "used" statistic when placed on water_ (v1.0.0+)
+- [MC-264274](https://bugs.mojang.com/browse/MC-264274) : _Lily pad and frogspawn do not increment "used" statistic when placed on water_ (v1.0.0-2.7.0)
 - [MC-265376](https://bugs.mojang.com/browse/MC-265376) : _Kills by Goats are not counted in statistics_ (v1.1.0+)
 - [MC-267006](https://bugs.mojang.com/browse/MC-267006) : _The Distance Flown statistics rapidly increases when you are standing in Ender Dragon's hitbox_ (v1.0.0-v1.1.1)
 - [MC-268093](https://bugs.mojang.com/browse/MC-268093) : _Breaking a decorated pot with an arrow doesn't affect statistics_ (v1.1.0+)

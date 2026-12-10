@@ -33,8 +33,8 @@ public class Configs {
     public static final ConfigEntry DAMAGE_DEALT_WITH_PROJECTILE_FIX = registerEntry(new ConfigEntry("damage-dealt-with-projectile-fix", Boolean.TRUE.toString(), Patch.of(29519, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry STATS_SCREEN_TICK_FIX = registerEntry(new ConfigEntry("pause-tick-on-stats-screen-experimental-fix", Boolean.TRUE.toString(), Patch.of(36696, ModEnvironment.SERVER), true, true));
     public static final ConfigEntry CRAFT_STAT_CLICKING_FIX = registerEntry(new ConfigEntry("craft-stats-clicking-fix", Boolean.TRUE.toString(), Patch.of(65198, ModEnvironment.SERVER), false, false));
-    public static final ConfigEntry MISSING_SPACE_STATS_SCREEN = registerEntry(new ConfigEntry("missing-space-stats-screen-fix", Boolean.TRUE.toString(), Patch.of(80827, ModEnvironment.CLIENT), false, false));
-    public static final ConfigEntry DAMAGE_DEALT_WITH_SWEEPING_FIX = registerEntry(new ConfigEntry("damage-dealt-sweeping-fix", Boolean.TRUE.toString(), Patch.of(111435, ModEnvironment.SERVER), false, false));
+    public static final ConfigEntry MISSING_SPACE_STATS_SCREEN = registerEntry(new ConfigEntry("missing-space-stats-screen-fix", Boolean.TRUE.toString(), Patch.of(80827, ModEnvironment.CLIENT), false, true));
+    public static final ConfigEntry DAMAGE_DEALT_WITH_SWEEPING_FIX = registerEntry(new ConfigEntry("damage-dealt-sweeping-fix", Boolean.TRUE.toString(), Patch.of(111435, ModEnvironment.SERVER), false, true));
     public static final ConfigEntry RARE_BLOCKS_COLORS = registerEntry(new ConfigEntry("rare-blocks-colors-fix", Boolean.TRUE.toString(), Patch.of(139386, ModEnvironment.CLIENT), false, true));
     public static final ConfigEntry DISTANCE_FALLEN_ON_LANDING_FIX = registerEntry(new ConfigEntry("distance-fallen-on-landing-fix", Boolean.TRUE.toString(), Patch.of(121541, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry BREAKING_ELYTRA_AND_TRIDENT_FIX = registerEntry(new ConfigEntry("breaking-elytra-and-trident-fix", Boolean.TRUE.toString(), Patch.of(122656, ModEnvironment.SERVER), false, false));
@@ -51,7 +51,7 @@ public class Configs {
     public static final ConfigEntry TIMES_MINED_BLOCKS_FIX = registerEntry(new ConfigEntry("times-mined-blocks-fix", Boolean.TRUE.toString(), Patch.of(245962, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry CAMEL_STAT = registerEntry(new ConfigEntry("use-camel-riding-stat", Boolean.TRUE.toString(), Patch.of(256638, ModEnvironment.SERVER), false, false, true));
     public static final ConfigEntry ELYTRA_FIX = registerEntry(new ConfigEntry("elytra-experimental-fix", Boolean.TRUE.toString(), Patch.of(259687, ModEnvironment.SERVER), false, true));
-    public static final ConfigEntry PLACEABLE_ON_WATER_FIX = registerEntry(new ConfigEntry("placeable-on-water-fix", Boolean.TRUE.toString(), Patch.of(264274, ModEnvironment.SERVER), false, false));
+    public static final ConfigEntry PLACEABLE_ON_WATER_FIX = registerEntry(new ConfigEntry("placeable-on-water-fix", Boolean.TRUE.toString(), Patch.of(264274, ModEnvironment.SERVER), false, true));
     public static final ConfigEntry KILLED_BY_GOAT_FIX = registerEntry(new ConfigEntry("killed-by-goat-fix", Boolean.TRUE.toString(), Patch.of(265376, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry ENDER_DRAGON_FLOWN_STAT_FIX = registerEntry(new ConfigEntry("ender-dragon-flown-stat-experimental-fix", Boolean.TRUE.toString(), Patch.of(267006, ModEnvironment.SERVER), false, true));
     public static final ConfigEntry DECORATED_POT_BREAKING = registerEntry(new ConfigEntry("decorated-pot-breaking-fix", Boolean.TRUE.toString(), Patch.of(268093, ModEnvironment.SERVER), false, false));
@@ -61,7 +61,7 @@ public class Configs {
     public static final ConfigEntry USE_MULE_STATS = registerEntry(new ConfigEntry("use-mule-stat", Boolean.TRUE.toString(), Patch.of(277294, ModEnvironment.SERVER), false, false, true));
     public static final ConfigEntry HAPPY_GHAST_RIDING_FIX = registerEntry(new ConfigEntry("happy-ghast-riding-fix", Boolean.FALSE.toString(), Patch.of(301722, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry SHIELD_USED_FIX = registerEntry(new ConfigEntry("shield-used-fix", Boolean.TRUE.toString(), Patch.of(304642, ModEnvironment.SERVER), false, false));
-    public static final ConfigEntry ITEM_TOOLTIP_KEYBOARD_FIX = registerEntry(new ConfigEntry("item-tooltip-keayboard-fix", Boolean.TRUE.toString(), Patch.of(312667, ModEnvironment.CLIENT), false, false));
+    public static final ConfigEntry ITEM_TOOLTIP_KEYBOARD_FIX = registerEntry(new ConfigEntry("item-tooltip-keayboard-fix", Boolean.TRUE.toString(), Patch.of(312667, ModEnvironment.CLIENT), false, true));
     public static final ConfigEntry ITEM_STATS_OVERLAPPING_FIX = registerEntry(new ConfigEntry("item-stats-overlapping-fix", Boolean.TRUE.toString(), Patch.of(169386, ModEnvironment.CLIENT), false, false));
 
 

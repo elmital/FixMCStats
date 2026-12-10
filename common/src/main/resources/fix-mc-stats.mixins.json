@@ -24,12 +24,9 @@
     "StonecutterScreenHandlerMixin"
   ],
   "client": [
-    "EntityStatsListWidgetEntryMixin",
     "GeneralStatsListWidgetMixin",
     "ItemComparatorMixin",
-    "ItemDisplayWidgetMixin",
     "ItemRowMixin",
-    "ItemRowWidgetMixin",
     "ItemStatisticsListAccessor",
     "ItemStatsListWidgetEntryMixin",
     "StatsScreenAccessor"
