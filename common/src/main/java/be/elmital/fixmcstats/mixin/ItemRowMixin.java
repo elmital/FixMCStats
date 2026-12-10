@@ -5,7 +5,6 @@ import be.elmital.fixmcstats.Configs;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.achievement.StatsScreen;
@@ -51,8 +50,8 @@ public class ItemRowMixin {
         int textWidth = font.width(finalMsg);
         textX = textX + font.width(msg) - textWidth;
         original.call(graphics, font, finalMsg, textX, textY, color);
-        int mouseX = (int) Minecraft.getInstance().mouseHandler.getScaledXPos(Minecraft.getInstance().getWindow());
-        int mouseY = (int) Minecraft.getInstance().mouseHandler.getScaledYPos(Minecraft.getInstance().getWindow());
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
 
         if (mouseX >= textX && mouseX <= textX + textWidth && mouseY >= textY && mouseY < textY + 9) {
             graphics.setTooltipForNextFrame(
