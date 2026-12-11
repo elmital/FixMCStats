@@ -78,7 +78,6 @@ public abstract class BasicCommand<C> {
                         }))
                 .then(LiteralArgumentBuilder.<S>literal("status")
                         .then(PatchArgumentType.<S>argumentBuilder(environment)
-                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
                                     notifySource(commandContext, (patchEntry.isExperimental() ? Component.translatable("commands.fix-mc-stats.patch.experimental").withColor(CommonColors.RED).append(Component.literal("\n")) : Component.empty()).append(
@@ -87,7 +86,6 @@ public abstract class BasicCommand<C> {
                                 }))
                 ).then(LiteralArgumentBuilder.<S>literal("link")
                         .then(PatchArgumentType.<S>argumentBuilder(environment)
-                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(commandContext -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(commandContext, "patch");
                                     notifySource(commandContext, Component.translatable("commands.fix-mc-stats.patch.link", patchEntry.getPatchId()).withColor(CommonColors.HIGH_CONTRAST_DIAMOND).withStyle(style -> patchEntry.getPatchLink() == null ? style : style.withClickEvent(new ClickEvent.OpenUrl(patchEntry.getPatchLink()))), false, sourceNotification);
@@ -95,7 +93,6 @@ public abstract class BasicCommand<C> {
                                 }))
                 ).then(RequiredArgumentBuilder.<S,PatchAction>argument("action", PatchActionArgumentType.pathAction())
                         .then(PatchArgumentType.<S>argumentBuilder(environment)
-                                //.suggests(Configs.ConfigEntry.suggest())
                                 .executes(context -> {
                                     Configs.ConfigEntry patchEntry = PatchArgumentType.getPatch(context, "patch");
                                     boolean activate = PatchActionArgumentType.getPathAction(context, "action").equals(PatchAction.ACTIVATE);
