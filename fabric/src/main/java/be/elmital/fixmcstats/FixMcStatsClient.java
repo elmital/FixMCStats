@@ -12,6 +12,8 @@ public class FixMcStatsClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        BasicCommand.registerClientSideArguments();
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 BasicCommand.registerClientSide(dispatcher, new BasicCommand<>() {
                     @Override
