@@ -21,14 +21,14 @@ public abstract class EntityMixin {
 
     // Fix https://bugs.mojang.com/browse/MC-121541 fix for cobweb(landing + falling through) and snow powder(falling through)
     @Inject(method = "makeStuckInBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;resetFallDistance()V"))
-    private void fixmcstats$onLanding(BlockState blockState, Vec3 speedMultiplier, CallbackInfo ci) {
+    private void fixmcstats$makeStuckInBlock(BlockState blockState, Vec3 speedMultiplier, CallbackInfo ci) {
         if (Configs.DISTANCE_FALLEN_ON_LANDING_FIX.isActive() && fallDistance > 0.0 && (Object) this instanceof ServerPlayer player)
             player.awardStat(Stats.FALL_ONE_CM, (int)Math.round(fallDistance * 100.0));
     }
 
     // Fix https://bugs.mojang.com/browse/MC-121541 fix for landing on water
     @Inject(method = "onInsideBlock", at = @At(value = "HEAD"))
-    private void fixmcstats$checkInsideBlocks(BlockState state, BooleanSupplier centerInsideBlock, CallbackInfo ci) {
+    private void fixmcstats$onInsideBlock(BlockState state, BooleanSupplier centerInsideBlock, CallbackInfo ci) {
         if (!Configs.DISTANCE_FALLEN_ON_LANDING_FIX.isActive() || fallDistance <= 0.0)
             return;
 
