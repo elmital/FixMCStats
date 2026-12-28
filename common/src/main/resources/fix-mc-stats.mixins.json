@@ -7,6 +7,7 @@
     "ArmorStandEntityMixin",
     "BlockMixin",
     "CampfireBlockEntityMixin",
+    "CartographyTableMenuMixin",
     "CraftingResultSlotMixin",
     "CreeperEntityMixin",
     "CrossbowItemMixin",
@@ -16,6 +17,7 @@
     "ForgingScreenHandlerMixin",
     "JukeboxPlayableMixin",
     "LivingEntityMixin",
+    "LoomMenuMixin",
     "PotionSlotMixin",
     "PowderSnowBlockMixin",
     "RespawnAnchorBlockMixin",
@@ -34,7 +36,8 @@
   "server": [],
   "injectors": {
     "defaultRequire": 1
-  }, "overwrites": {
+  },
+  "overwrites": {
     "requireAnnotations": true
   }
 }
