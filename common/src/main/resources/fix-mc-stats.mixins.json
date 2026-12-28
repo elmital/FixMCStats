@@ -16,6 +16,7 @@
     "ForgingScreenHandlerMixin",
     "JukeboxPlayableMixin",
     "LivingEntityMixin",
+    "LoomMenuMixin",
     "PotionSlotMixin",
     "PowderSnowBlockMixin",
     "RespawnAnchorBlockMixin",
@@ -34,7 +35,8 @@
   "server": [],
   "injectors": {
     "defaultRequire": 1
-  }, "overwrites": {
+  },
+  "overwrites": {
     "requireAnnotations": true
   }
 }
