@@ -17,7 +17,7 @@ public class LoomMenuMixin {
 
     @ModifyArg(method = "<init>(ILnet/minecraft/world/entity/player/Inventory;Lnet/minecraft/world/inventory/ContainerLevelAccess;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/LoomMenu;addSlot(Lnet/minecraft/world/inventory/Slot;)Lnet/minecraft/world/inventory/Slot;", ordinal = 3))
     private Slot fixmcstats$modifyResultSlot(Slot old, @Local(ordinal = 0, argsOnly = true) Inventory inventory) {
-        if (!Configs.LOOM_CRAFT_STAT_FIX.isActive()) {
+        if (!Configs.LOOM_CARTOGRAPHY_CRAFT_STAT_FIX.isActive()) {
             return old;
         }
         return new Slot(old.container, old.getContainerSlot(), old.x, old.y, old.getSection()) {

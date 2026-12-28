@@ -63,7 +63,7 @@ public class Configs {
     public static final ConfigEntry SHIELD_USED_FIX = registerEntry(new ConfigEntry("shield-used-fix", Boolean.TRUE.toString(), Patch.of(304642, ModEnvironment.SERVER), false, false));
     public static final ConfigEntry ITEM_TOOLTIP_KEYBOARD_FIX = registerEntry(new ConfigEntry("item-tooltip-keayboard-fix", Boolean.TRUE.toString(), Patch.of(312667, ModEnvironment.CLIENT), false, true));
     public static final ConfigEntry ITEM_STATS_OVERLAPPING_FIX = registerEntry(new ConfigEntry("item-stats-overlapping-fix", Boolean.TRUE.toString(), Patch.of(169386, ModEnvironment.CLIENT), false, false));
-    public static final ConfigEntry LOOM_CRAFT_STAT_FIX = registerEntry(new ConfigEntry("loom-craft-stat-fix", Boolean.TRUE.toString(), Patch.of(312871, ModEnvironment.SERVER), true, false));
+    public static final ConfigEntry LOOM_CARTOGRAPHY_CRAFT_STAT_FIX = registerEntry(new ConfigEntry("loom-cartography-craft-stat-fix", Boolean.TRUE.toString(), Patch.of(312871, ModEnvironment.SERVER), true, false));
 
 
     public static class ConfigEntry {
